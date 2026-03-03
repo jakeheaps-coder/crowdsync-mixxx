@@ -1,35 +1,38 @@
-# CrowdSync AI DJ — Mixxx IPC Bridge
+# CrowdSync AI DJ
 
-Custom patch for [Mixxx](https://github.com/mixxxdj/mixxx) that adds file-based IPC, enabling an external AI brain (Python) to control Mixxx in real time.
+AI-powered DJ system that reads the crowd and mixes music in real time using Mixxx.
 
-## What it does
+## Architecture
 
-Two IPC channels added to `src/coreservices.cpp`:
+```
+ai_dj/          — Python brain + Next.js UI
+├── brain/      — Track selection, harmonic mixing, energy curves, DJ techniques
+├── engine/     — Mixxx bridge, audio routing, transitions, MIDI control
+├── analyzer/   — Library analysis, cue points, song structure
+├── perception/ — Crowd sensing (audio, vision, Gemini Live)
+├── sources/    — Music sources (local, Spotify, SoundCloud)
+├── scripts/    — CLI tools (launch DJ, analyze library, download music)
+├── api/        — FastAPI server
+├── config/     — Presets, blocklists, event templates
+└── ui/         — Next.js dashboard (deck display, crowd meter, overrides)
 
-### Track Loading (Python → Mixxx)
-Polls `/tmp/crowdsync_load.json` every 100ms. Drop a JSON file to load a track:
-```json
-{"deck": 1, "path": "/path/to/track.mp3"}
+mixxx/          — Patched Mixxx with CrowdSync IPC
+├── crowdsync.patch     — Apply to upstream Mixxx
+└── coreservices.cpp    — Modified source file
 ```
 
-### State Readback (Mixxx → Python)
-Writes full mixer state to `/tmp/crowdsync_state.json` every 200ms:
-- Per-deck: playing, position, duration, BPM, key, volume, EQ, hotcues, loops, track metadata
-- Master: crossfader, volume, VU meters, peak indicators
-- Effects: 3 effect units with per-deck enable
-- Samplers: 2 samplers with play state and volume
-
-## Applying the patch
+## Quick Start
 
 ```bash
-cd /path/to/mixxx
-git apply /path/to/crowdsync.patch
+# 1. Clone and set up
+git clone https://github.com/jakeheaps-coder/crowdsync-mixxx.git
+cd crowdsync-mixxx/ai_dj
+cp .env.template .env
+uv venv && source .venv/bin/activate
+uv pip install -e .
+
+# 2. Patch and build Mixxx (see mixxx/README.md)
+
+# 3. Launch
+python scripts/crowdsync_dj.py
 ```
-
-## Building
-
-Follow the standard [Mixxx build instructions](https://github.com/mixxxdj/mixxx/wiki/Compiling-On-macOS) after applying the patch.
-
-## Based on
-
-Mixxx `main` branch (commit `8837b44` — Merge pull request #13761).

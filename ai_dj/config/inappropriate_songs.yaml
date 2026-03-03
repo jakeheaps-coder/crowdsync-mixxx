@@ -1,0 +1,59 @@
+# Songs that sound fine but have problematic lyrics for weddings
+# These are flagged (not hard-blocked) — the safety filter scores them low
+
+breakup_songs:
+  - title: "I Will Always Love You"
+    artist: "Whitney Houston"
+    reason: "It's a breakup song, not a love song"
+  - title: "Every Breath You Take"
+    artist: "The Police"
+    reason: "About stalking, not romance"
+  - title: "Hey Ya"
+    artist: "Outkast"
+    reason: "Lyrics are about relationships falling apart"
+  - title: "Escape"
+    artist: "Rupert Holmes"
+    reason: "Both partners trying to cheat (Pina Colada Song)"
+  - title: "Lips of an Angel"
+    artist: "Hinder"
+    reason: "About cheating on a partner"
+  - title: "Before He Cheats"
+    artist: "Carrie Underwood"
+    reason: "Revenge on a cheater"
+  - title: "Love the Way You Lie"
+    artist: "Eminem"
+    reason: "Domestic violence"
+  - title: "White Wedding"
+    artist: "Billy Idol"
+    reason: "Shotgun wedding, not celebratory"
+  - title: "Somebody That I Used to Know"
+    artist: "Gotye"
+    reason: "Post-breakup bitterness"
+  - title: "We Are Never Getting Back Together"
+    artist: "Taylor Swift"
+    reason: "Breakup anthem"
+  - title: "Since U Been Gone"
+    artist: "Kelly Clarkson"
+    reason: "Breakup anthem"
+  - title: "Irreplaceable"
+    artist: "Beyonce"
+    reason: "Kicking someone out"
+  - title: "Cry Me a River"
+    artist: "Justin Timberlake"
+    reason: "Breakup/betrayal"
+
+violence_references:
+  - title: "Pumped Up Kicks"
+    artist: "Foster the People"
+    reason: "About a school shooting"
+  - title: "Blurred Lines"
+    artist: "Robin Thicke"
+    reason: "Consent issues"
+
+death_references:
+  - title: "Last Kiss"
+    artist: "Pearl Jam"
+    reason: "About a car crash death"
+
+# Note: Explicit language is NOT flagged — the couple is cool with it.
+# Only thematic issues (breakup, cheating, death, violence) are flagged.

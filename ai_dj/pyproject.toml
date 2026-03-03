@@ -1,0 +1,56 @@
+[project]
+name = "crowdsync"
+version = "0.1.0"
+description = "AI DJ system with crowd-aware mixing, streaming music, and dual-layer perception"
+requires-python = ">=3.10"
+dependencies = [
+    # Audio engine
+    "python-rtmixer>=0.1.7",
+    "sounddevice>=0.5",
+    "pedalboard>=0.9",
+    "pyrubberband>=0.4",
+    # Audio analysis
+    "librosa>=0.10",
+    "essentia>=2.1b6",
+    "madmom>=0.16",
+    "pyloudnorm>=0.1",
+    "BeatNet>=1.0",
+    # AI / ML
+    "google-genai>=1.0",
+    "funasr>=1.0",          # SenseVoice-Small
+    # Crowd vision
+    "opencv-python>=4.9",
+    "ultralytics>=8.0",     # YOLOv8 (Phase 2)
+    # WebRTC transport
+    "fastrtc>=0.0.22",
+    # API server
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "websockets>=14.0",
+    # Music sources
+    "httpx>=0.28",          # Async HTTP client for APIs
+    "aiofiles>=24.0",
+    # Database
+    "aiosqlite>=0.20",
+    # Utils
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+stems = [
+    "demucs>=4.0",          # Stem separation (batch, GPU recommended)
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

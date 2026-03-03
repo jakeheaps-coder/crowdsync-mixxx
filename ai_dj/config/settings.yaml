@@ -1,0 +1,71 @@
+# CrowdSync AI DJ — Configuration
+
+audio:
+  sample_rate: 44100
+  buffer_size: 512           # ~11.6ms latency at 44.1kHz
+  channels: 2
+  target_lufs: -14.0         # Loudness normalization target
+  pre_buffer_seconds: 60     # Cache at least 60s of next track before transition
+  loop_fallback_bars: 8      # Loop last N bars if buffer not ready
+
+mixing:
+  default_transition_bars: 16
+  crossfade_type: equal_power  # linear | equal_power
+  default_technique: bass_swap # bass_swap | simple_crossfade | filter_sweep
+
+sources:
+  priority:
+    - local          # Pre-analyzed local files (best quality)
+    - soundcloud     # SoundCloud stream (good for remixes/edits)
+    - spotify        # Spotify via BlackHole capture (mainstream catalog)
+    - jamendo        # CC-licensed supplement
+  local_library_path: ~/Music/DJ  # Path to local music files
+  soundcloud_url_ttl: 300    # SoundCloud stream URLs expire (~5 min)
+
+perception:
+  camera:
+    fps: 15                  # Optical flow processing FPS
+    resolution: [720, 480]   # Downscale for processing
+    strobe_threshold: 0.4    # Luminance change threshold for strobe filtering
+  audio:
+    rms_window_sec: 1.0      # RMS energy window
+    classifier_window_sec: 10 # SenseVoice-Small window
+  gemini:
+    enabled: true
+    model: gemini-2.5-flash
+    fps: 1                   # Frame rate sent to Gemini
+    response_interval_sec: 10 # Minimum time between Gemini responses
+  fusion:
+    weight_visual: 0.35
+    weight_audio: 0.35
+    weight_gemini: 0.30
+
+brain:
+  bpm_tolerance: 0.08       # +-8% BPM range for compatible tracks
+  energy_step: 10            # Max energy change per transition
+  presets:
+    chill:
+      bpm_range: [90, 115]
+      energy_range: [20, 45]
+      genres: [lounge, downtempo, jazz, soul]
+    warm_up:
+      bpm_range: [110, 125]
+      energy_range: [40, 60]
+      genres: [deep house, indie, r&b, disco]
+    build:
+      bpm_range: [120, 130]
+      energy_range: [55, 75]
+      genres: [house, pop, funk, afrobeats]
+    peak:
+      bpm_range: [125, 140]
+      energy_range: [70, 95]
+      genres: [tech house, hip-hop, edm, dancehall]
+    cooldown:
+      bpm_range: [100, 120]
+      energy_range: [30, 55]
+      genres: [deep house, ambient, soul, acoustic]
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins: ["http://localhost:3000"]

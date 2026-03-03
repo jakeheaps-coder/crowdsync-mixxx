@@ -1,0 +1,174 @@
+# CrowdSync — Wedding Reception Timeline Template
+# Tailored for young crowd (16-50, centered ~25)
+# Explicit music OK. No slow dances. No cheesy songs.
+
+event_type: wedding
+target_age_range: [16, 50]
+target_age_center: 25
+
+phases:
+  cocktail_hour:
+    duration_min: 55
+    energy: 0.2
+    volume_db: 75
+    bpm_range: [90, 115]
+    genres: ["chill r&b", "lo-fi", "indie pop", "neo soul", "acoustic"]
+    rules: ["background_only"]
+    description: "Background vibes while guests mingle. Modern chill — NOT jazz standards."
+
+  grand_entrance:
+    duration_min: 10
+    energy: 0.7
+    volume_db: 85
+    bpm_range: [110, 135]
+    genres: ["pop", "hip-hop", "party"]
+    rules: ["celebratory", "high_recognition"]
+    description: "MC introduces wedding party and couple. High energy, recognizable."
+
+  first_dance:
+    duration_min: 5
+    energy: 0.5
+    volume_db: 80
+    bpm_range: [60, 140]
+    genres: ["any"]
+    rules: ["special_moment", "clean_start_stop", "no_mixing"]
+    description: "Couple's chosen song. Clean start, no effects, no mixing."
+
+  parent_dances:
+    duration_min: 8
+    energy: 0.4
+    volume_db: 78
+    bpm_range: [60, 130]
+    genres: ["any"]
+    rules: ["special_moment", "clean_start_stop", "no_mixing"]
+    description: "Father-daughter, mother-son. Clean start/stop, emotional."
+
+  dinner:
+    duration_min: 60
+    energy: 0.25
+    volume_db: 73
+    bpm_range: [85, 115]
+    genres: ["modern soul", "chill hip-hop", "r&b", "neo soul", "lo-fi"]
+    rules: ["background_only", "conversation_level"]
+    description: "Background during dinner. SZA, Daniel Caesar, Frank Ocean vibes."
+
+  toasts:
+    duration_min: 25
+    energy: 0.0
+    volume_db: 0
+    genres: []
+    rules: ["music_off", "manage_microphone"]
+    description: "Music OFF. Manage mic levels for speakers."
+
+  cake_cutting:
+    duration_min: 5
+    energy: 0.4
+    volume_db: 80
+    bpm_range: [105, 125]
+    genres: ["pop", "r&b"]
+    rules: ["single_song"]
+    description: "One upbeat, sweet song."
+
+  bouquet_garter:
+    duration_min: 10
+    energy: 0.6
+    volume_db: 82
+    bpm_range: [110, 130]
+    genres: ["pop", "hip-hop", "r&b"]
+    rules: ["playful"]
+    description: "Fun, playful tracks. Skip if couple opts out."
+    optional: true
+
+  open_dancing:
+    duration_min: 100
+    energy: wave
+    volume_db: 90
+    bpm_range: [100, 140]
+    genres: ["pop", "hip-hop", "r&b", "dance", "latin pop", "afrobeats"]
+    rules: ["wave_energy", "era_rotation", "accept_requests", "genre_cycling", "rescue_ready"]
+    description: "Main event. Wave energy pattern. Genre cycling. Age-adaptive."
+    waves:
+      - name: floor_opener
+        duration_min: 20
+        energy_range: [0.6, 0.7]
+        genres: ["pop", "hip-hop", "r&b"]
+        description: "Get everyone on the floor. High-recognition crowd-pleasers."
+      - name: groove_dip_1
+        duration_min: 5
+        energy_range: [0.45, 0.55]
+        genres: ["funk", "soul", "chill dance"]
+        description: "Mid-tempo groove, NOT a slow dance. Think 'Get Lucky' energy."
+      - name: building
+        duration_min: 20
+        energy_range: [0.7, 0.8]
+        genres: ["pop", "hip-hop", "dance"]
+        description: "Building toward peak. 2000s-current hits."
+      - name: groove_dip_2
+        duration_min: 5
+        energy_range: [0.45, 0.55]
+        genres: ["r&b", "soul", "chill hip-hop"]
+        description: "Another breather. Let people catch their breath."
+      - name: peak
+        duration_min: 25
+        energy_range: [0.8, 1.0]
+        genres: ["hip-hop", "pop", "dance", "latin"]
+        description: "Peak energy. Current bangers. Biggest singalongs."
+      - name: wind_down
+        duration_min: 25
+        energy_range: [0.6, 0.8]
+        genres: ["pop", "r&b", "dance"]
+        description: "Still energetic, just less frantic. Trending toward last dance."
+
+  last_dance:
+    duration_min: 5
+    energy: 0.9
+    volume_db: 88
+    genres: ["any"]
+    rules: ["special_moment", "clean_start_stop"]
+    description: "Couple's choice or a high-energy finale. NOT a slow song."
+
+  send_off:
+    duration_min: 5
+    energy: 0.3
+    volume_db: 75
+    genres: ["pop", "indie", "feel-good"]
+    rules: ["wind_down"]
+    description: "Light, celebratory. Sparkler exit energy."
+
+# Era distribution (adjusted by Gemini age detection)
+era_weights:
+  default:
+    current_2018_2026: 0.60
+    recent_2008_2017: 0.25
+    early_2000s: 0.10
+    classics_pre_2000: 0.05
+  teens:
+    current_2018_2026: 0.80
+    recent_2008_2017: 0.15
+    early_2000s: 0.04
+    classics_pre_2000: 0.01
+  early_20s:
+    current_2018_2026: 0.70
+    recent_2008_2017: 0.20
+    early_2000s: 0.07
+    classics_pre_2000: 0.03
+  late_20s:
+    current_2018_2026: 0.60
+    recent_2008_2017: 0.25
+    early_2000s: 0.10
+    classics_pre_2000: 0.05
+  thirties:
+    current_2018_2026: 0.40
+    recent_2008_2017: 0.35
+    early_2000s: 0.18
+    classics_pre_2000: 0.07
+  forties:
+    current_2018_2026: 0.25
+    recent_2008_2017: 0.30
+    early_2000s: 0.25
+    classics_pre_2000: 0.20
+  mixed:
+    current_2018_2026: 0.50
+    recent_2008_2017: 0.25
+    early_2000s: 0.15
+    classics_pre_2000: 0.10

@@ -1,0 +1,247 @@
+<?xml version='1.0' encoding='utf-8'?>
+<MixxxControllerPreset mixxxVersion="2.5.4" schemaVersion="1">
+    <info>
+        <name>CrowdSync AI DJ</name>
+        <author>CrowdSync</author>
+        <description>AI-controlled virtual MIDI controller for CrowdSync wedding DJ</description>
+    </info>
+    <controller id="CrowdSync AI DJ">
+        <scriptfiles>
+            <file functionprefix="CrowdSync" filename="crowdsync_controller.js"/>
+        </scriptfiles>
+        <controls>
+            <!-- ============================================================ -->
+            <!-- CC MAPPINGS (0xB0) — Continuous Controllers                  -->
+            <!-- ============================================================ -->
+
+            <!-- CC 1: Crossfader -->
+            <control><group>[Master]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>1</midino><options><script-binding/></options></control>
+            <!-- CC 2: Deck 1 Volume -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>2</midino><options><script-binding/></options></control>
+            <!-- CC 3: Deck 2 Volume -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>3</midino><options><script-binding/></options></control>
+            <!-- CC 4: Deck 1 EQ Low -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>4</midino><options><script-binding/></options></control>
+            <!-- CC 5: Deck 1 EQ Mid -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>5</midino><options><script-binding/></options></control>
+            <!-- CC 6: Deck 1 EQ High -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>6</midino><options><script-binding/></options></control>
+            <!-- CC 7: Deck 2 EQ Low -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>7</midino><options><script-binding/></options></control>
+            <!-- CC 8: Deck 2 EQ Mid -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>8</midino><options><script-binding/></options></control>
+            <!-- CC 9: Deck 2 EQ High -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>9</midino><options><script-binding/></options></control>
+            <!-- CC 10: Deck 1 Quick Effect -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>10</midino><options><script-binding/></options></control>
+            <!-- CC 11: Deck 2 Quick Effect -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>11</midino><options><script-binding/></options></control>
+            <!-- CC 12: Master Volume -->
+            <control><group>[Master]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>12</midino><options><script-binding/></options></control>
+            <!-- CC 13: Deck 1 Pregain -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>13</midino><options><script-binding/></options></control>
+            <!-- CC 14: Deck 2 Pregain -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>14</midino><options><script-binding/></options></control>
+            <!-- CC 15: Headphone Volume -->
+            <control><group>[Master]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>15</midino><options><script-binding/></options></control>
+            <!-- CC 16: Headphone Mix -->
+            <control><group>[Master]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>16</midino><options><script-binding/></options></control>
+            <!-- CC 17: Master Balance -->
+            <control><group>[Master]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>17</midino><options><script-binding/></options></control>
+            <!-- CC 20: Deck 1 Playposition -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>20</midino><options><script-binding/></options></control>
+            <!-- CC 21: Deck 2 Playposition -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>21</midino><options><script-binding/></options></control>
+            <!-- CC 30: Deck 1 Rate -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>30</midino><options><script-binding/></options></control>
+            <!-- CC 31: Deck 2 Rate -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>31</midino><options><script-binding/></options></control>
+            <!-- CC 32: Deck 1 Pitch Adjust -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>32</midino><options><script-binding/></options></control>
+            <!-- CC 33: Deck 2 Pitch Adjust -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>33</midino><options><script-binding/></options></control>
+            <!-- CC 40: FX1 Mix -->
+            <control><group>[EffectRack1_EffectUnit1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>40</midino><options><script-binding/></options></control>
+            <!-- CC 41: FX1 Super -->
+            <control><group>[EffectRack1_EffectUnit1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>41</midino><options><script-binding/></options></control>
+            <!-- CC 42: FX1 Effect1 Param1 -->
+            <control><group>[EffectRack1_EffectUnit1_Effect1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>42</midino><options><script-binding/></options></control>
+            <!-- CC 43: FX1 Effect1 Param2 -->
+            <control><group>[EffectRack1_EffectUnit1_Effect1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>43</midino><options><script-binding/></options></control>
+            <!-- CC 44: FX2 Mix -->
+            <control><group>[EffectRack1_EffectUnit2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>44</midino><options><script-binding/></options></control>
+            <!-- CC 45: FX2 Super -->
+            <control><group>[EffectRack1_EffectUnit2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>45</midino><options><script-binding/></options></control>
+            <!-- CC 46: FX2 Effect1 Param1 -->
+            <control><group>[EffectRack1_EffectUnit2_Effect1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>46</midino><options><script-binding/></options></control>
+            <!-- CC 47: FX2 Effect1 Param2 -->
+            <control><group>[EffectRack1_EffectUnit2_Effect1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>47</midino><options><script-binding/></options></control>
+            <!-- CC 48: FX3 Mix -->
+            <control><group>[EffectRack1_EffectUnit3]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>48</midino><options><script-binding/></options></control>
+            <!-- CC 49: FX3 Super -->
+            <control><group>[EffectRack1_EffectUnit3]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>49</midino><options><script-binding/></options></control>
+            <!-- CC 50: FX3 Effect1 Param1 -->
+            <control><group>[EffectRack1_EffectUnit3_Effect1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>50</midino><options><script-binding/></options></control>
+            <!-- CC 51: FX3 Effect1 Param2 -->
+            <control><group>[EffectRack1_EffectUnit3_Effect1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>51</midino><options><script-binding/></options></control>
+            <!-- CC 60: Deck 1 Beatjump Size -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>60</midino><options><script-binding/></options></control>
+            <!-- CC 61: Deck 2 Beatjump Size -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>61</midino><options><script-binding/></options></control>
+            <!-- CC 70: Deck 1 Mute -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>70</midino><options><script-binding/></options></control>
+            <!-- CC 71: Deck 2 Mute -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>71</midino><options><script-binding/></options></control>
+            <!-- CC 72: Deck 1 Brake Speed -->
+            <control><group>[Channel1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>72</midino><options><script-binding/></options></control>
+            <!-- CC 73: Deck 2 Brake Speed -->
+            <control><group>[Channel2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>73</midino><options><script-binding/></options></control>
+            <!-- CC 74: Sampler 1 Volume -->
+            <control><group>[Sampler1]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>74</midino><options><script-binding/></options></control>
+            <!-- CC 75: Sampler 2 Volume -->
+            <control><group>[Sampler2]</group><key>CrowdSync.cc</key><status>0xB0</status><midino>75</midino><options><script-binding/></options></control>
+
+            <!-- ============================================================ -->
+            <!-- NOTE MAPPINGS (0x90) — Triggers                              -->
+            <!-- ============================================================ -->
+
+            <!-- Notes 1-2: Play -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>1</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>2</midino><options><script-binding/></options></control>
+            <!-- Notes 3-4: Sync -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>3</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>4</midino><options><script-binding/></options></control>
+            <!-- Notes 5-6: Pause -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>5</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>6</midino><options><script-binding/></options></control>
+            <!-- Notes 7-8: Keylock -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>7</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>8</midino><options><script-binding/></options></control>
+            <!-- Notes 10-13: Load tracks -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>10</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>11</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>12</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>13</midino><options><script-binding/></options></control>
+            <!-- Notes 20-29: Library navigation -->
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>20</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>21</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>22</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>23</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>24</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>25</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>26</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>27</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>28</midino><options><script-binding/></options></control>
+            <control><group>[Library]</group><key>CrowdSync.note</key><status>0x90</status><midino>29</midino><options><script-binding/></options></control>
+            <!-- Notes 30-31: Auto DJ -->
+            <control><group>[AutoDJ]</group><key>CrowdSync.note</key><status>0x90</status><midino>30</midino><options><script-binding/></options></control>
+            <control><group>[AutoDJ]</group><key>CrowdSync.note</key><status>0x90</status><midino>31</midino><options><script-binding/></options></control>
+            <!-- Notes 32-33: Beat Grid -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>32</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>33</midino><options><script-binding/></options></control>
+            <!-- Notes 34-35: Quantize -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>34</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>35</midino><options><script-binding/></options></control>
+            <!-- Notes 36-37: Slip Mode -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>36</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>37</midino><options><script-binding/></options></control>
+            <!-- Notes 38-39: Reverse -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>38</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>39</midino><options><script-binding/></options></control>
+            <!-- Notes 40-41: Cue Set -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>40</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>41</midino><options><script-binding/></options></control>
+            <!-- Notes 42-43: Cue Go To And Play -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>42</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>43</midino><options><script-binding/></options></control>
+            <!-- Notes 44-45: Cue Go To And Stop -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>44</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>45</midino><options><script-binding/></options></control>
+            <!-- Notes 46-47: PFL (Headphone Cue) -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>46</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>47</midino><options><script-binding/></options></control>
+            <!-- Notes 48-49: Brake -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>48</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>49</midino><options><script-binding/></options></control>
+            <!-- Notes 50-54: FX1 Routing -->
+            <control><group>[EffectRack1_EffectUnit1]</group><key>CrowdSync.note</key><status>0x90</status><midino>50</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit1]</group><key>CrowdSync.note</key><status>0x90</status><midino>51</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit1_Effect1]</group><key>CrowdSync.note</key><status>0x90</status><midino>52</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit1]</group><key>CrowdSync.note</key><status>0x90</status><midino>53</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit1]</group><key>CrowdSync.note</key><status>0x90</status><midino>54</midino><options><script-binding/></options></control>
+            <!-- Notes 55-59: FX2 Routing -->
+            <control><group>[EffectRack1_EffectUnit2]</group><key>CrowdSync.note</key><status>0x90</status><midino>55</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit2]</group><key>CrowdSync.note</key><status>0x90</status><midino>56</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit2_Effect1]</group><key>CrowdSync.note</key><status>0x90</status><midino>57</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit2]</group><key>CrowdSync.note</key><status>0x90</status><midino>58</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit2]</group><key>CrowdSync.note</key><status>0x90</status><midino>59</midino><options><script-binding/></options></control>
+            <!-- Notes 60-62: FX3 Routing -->
+            <control><group>[EffectRack1_EffectUnit3]</group><key>CrowdSync.note</key><status>0x90</status><midino>60</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit3]</group><key>CrowdSync.note</key><status>0x90</status><midino>61</midino><options><script-binding/></options></control>
+            <control><group>[EffectRack1_EffectUnit3_Effect1]</group><key>CrowdSync.note</key><status>0x90</status><midino>62</midino><options><script-binding/></options></control>
+            <!-- Notes 70-73: Rate Temp -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>70</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>71</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>72</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>73</midino><options><script-binding/></options></control>
+            <!-- Notes 74-75: Spinback -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>74</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>75</midino><options><script-binding/></options></control>
+            <!-- Notes 76-77: Soft Start -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>76</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>77</midino><options><script-binding/></options></control>
+            <!-- Notes 80-82: Deck 1 EQ Kill -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>80</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>81</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>82</midino><options><script-binding/></options></control>
+            <!-- Notes 83-85: Deck 2 EQ Kill -->
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>83</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>84</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>85</midino><options><script-binding/></options></control>
+            <!-- Notes 90-99: Deck 1 Loops -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>90</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>91</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>92</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>93</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>94</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>95</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>96</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>97</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>98</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>99</midino><options><script-binding/></options></control>
+            <!-- Notes 100-109: Deck 2 Loops -->
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>100</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>101</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>102</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>103</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>104</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>105</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>106</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>107</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>108</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>109</midino><options><script-binding/></options></control>
+            <!-- Notes 110-113: Beat Jump -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>110</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>111</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>112</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>113</midino><options><script-binding/></options></control>
+            <!-- Notes 114-119: Deck 1 Hot Cues -->
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>114</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>115</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>116</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>117</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>118</midino><options><script-binding/></options></control>
+            <control><group>[Channel1]</group><key>CrowdSync.note</key><status>0x90</status><midino>119</midino><options><script-binding/></options></control>
+            <!-- Notes 120-125: Deck 2 Hot Cues -->
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>120</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>121</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>122</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>123</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>124</midino><options><script-binding/></options></control>
+            <control><group>[Channel2]</group><key>CrowdSync.note</key><status>0x90</status><midino>125</midino><options><script-binding/></options></control>
+            <!-- Notes 126-127: Samplers -->
+            <control><group>[Sampler1]</group><key>CrowdSync.note</key><status>0x90</status><midino>126</midino><options><script-binding/></options></control>
+            <control><group>[Sampler2]</group><key>CrowdSync.note</key><status>0x90</status><midino>127</midino><options><script-binding/></options></control>
+        </controls>
+    </controller>
+</MixxxControllerPreset>
