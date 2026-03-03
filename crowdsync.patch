@@ -1,0 +1,182 @@
+diff --git a/src/coreservices.cpp b/src/coreservices.cpp
+index def7886..5dc05e9 100644
+--- a/src/coreservices.cpp
++++ b/src/coreservices.cpp
+@@ -5,6 +5,10 @@
+ #include <QProcess>
+ #include <QProcessEnvironment>
+ #include <QStandardPaths>
++#include <QTimer>
++#include <QFile>
++#include <QJsonDocument>
++#include <QJsonObject>
+ #include <QtGlobal>
+ #include <gsl/pointers>
+ 
+@@ -12,6 +16,7 @@
+ #include "broadcast/broadcastmanager.h"
+ #endif
+ #include "control/controlindicatortimer.h"
++#include "control/controlobject.h"
+ #include "controllers/controllermanager.h"
+ #include "controllers/keyboard/keyboardeventfilter.h"
+ #include "controllers/scripting/controllerscriptenginebase.h"
+@@ -769,6 +774,158 @@ void CoreServices::initialize(QApplication* pApp) {
+ 
+     ControllerScriptEngineBase::registerPlayerManager(getPlayerManager());
+ 
++    // CrowdSync AI DJ: File-based track loading IPC
++    // Polls /tmp/crowdsync_load.json for track load commands.
++    // Format: {"deck": 1, "path": "/path/to/track.mp3"}
++    auto* loadTimer = new QTimer(this);
++    auto playerMgr = m_pPlayerManager;
++    QObject::connect(loadTimer, &QTimer::timeout, [playerMgr]() {
++        const QString cmdFile = QStringLiteral("/tmp/crowdsync_load.json");
++        QFile file(cmdFile);
++        if (!file.exists()) {
++            return;
++        }
++        if (!file.open(QIODevice::ReadOnly)) {
++            return;
++        }
++        QByteArray data = file.readAll();
++        file.close();
++        QFile::remove(cmdFile);
++
++        QJsonDocument doc = QJsonDocument::fromJson(data);
++        if (doc.isNull() || !doc.isObject()) {
++            return;
++        }
++        QJsonObject obj = doc.object();
++        int deck = obj.value("deck").toInt(0);
++        QString path = obj.value("path").toString();
++
++        if (deck > 0 && !path.isEmpty()) {
++            qInfo() << "CrowdSync: Loading" << path << "to Deck" << deck;
++            playerMgr->slotLoadToDeck(path, deck);
++        }
++    });
++    loadTimer->start(100); // Poll every 100ms
++
++    // CrowdSync AI DJ: State readback IPC
++    // Writes deck state to /tmp/crowdsync_state.json every 200ms
++    // so the Python brain can monitor what Mixxx is actually doing.
++    auto* stateTimer = new QTimer(this);
++    auto playerMgrState = m_pPlayerManager;
++    QObject::connect(stateTimer, &QTimer::timeout, [playerMgrState]() {
++        QJsonObject state;
++
++        for (int deck = 1; deck <= 2; deck++) {
++            QString group = QStringLiteral("[Channel%1]").arg(deck);
++            QString deckKey = QStringLiteral("deck%1").arg(deck);
++
++            QJsonObject deckState;
++            // Use ControlObject to read Mixxx's internal state
++            deckState["playing"] = ControlObject::get(ConfigKey(group, "play")) > 0;
++            deckState["playposition"] = ControlObject::get(ConfigKey(group, "playposition"));
++            deckState["duration"] = ControlObject::get(ConfigKey(group, "duration"));
++            deckState["bpm"] = ControlObject::get(ConfigKey(group, "bpm"));
++            deckState["volume"] = ControlObject::get(ConfigKey(group, "volume"));
++            deckState["track_loaded"] = ControlObject::get(ConfigKey(group, "track_loaded")) > 0;
++            deckState["keylock"] = ControlObject::get(ConfigKey(group, "keylock")) > 0;
++            deckState["sync_enabled"] = ControlObject::get(ConfigKey(group, "sync_enabled")) > 0;
++
++            // Get loaded track info + key + everything the brain needs
++            auto* player = playerMgrState->getPlayer(group);
++            if (player) {
++                auto track = player->getLoadedTrack();
++                if (track) {
++                    deckState["title"] = track->getTitle();
++                    deckState["artist"] = track->getArtist();
++                    deckState["file_path"] = track->getLocation();
++                    deckState["key"] = track->getKeyText();
++                }
++            }
++
++            // Additional controls the brain needs
++            deckState["rate"] = ControlObject::get(ConfigKey(group, "rate"));
++            deckState["beat_active"] = ControlObject::get(ConfigKey(group, "beat_active")) > 0;
++            deckState["beat_closest"] = ControlObject::get(ConfigKey(group, "beat_closest"));
++            deckState["bpm_visual"] = ControlObject::get(ConfigKey(group, "visual_bpm"));
++            deckState["key_value"] = ControlObject::get(ConfigKey(group, "key"));
++
++            // EQ state
++            QString eqGroup = QStringLiteral("[EqualizerRack1_%1_Effect1]").arg(group);
++            deckState["eq_low"] = ControlObject::get(ConfigKey(eqGroup, "parameter1"));
++            deckState["eq_mid"] = ControlObject::get(ConfigKey(eqGroup, "parameter2"));
++            deckState["eq_high"] = ControlObject::get(ConfigKey(eqGroup, "parameter3"));
++
++            // Gain + VU meters (level indicators)
++            deckState["pregain"] = ControlObject::get(ConfigKey(group, "pregain"));
++            deckState["vu_meter"] = ControlObject::get(ConfigKey(group, "VuMeter"));
++            deckState["vu_meter_left"] = ControlObject::get(ConfigKey(group, "VuMeterL"));
++            deckState["vu_meter_right"] = ControlObject::get(ConfigKey(group, "VuMeterR"));
++            deckState["peak_indicator"] = ControlObject::get(ConfigKey(group, "PeakIndicator")) > 0;
++
++            // Beat / loop / transport state
++            deckState["beat_distance"] = ControlObject::get(ConfigKey(group, "beat_distance"));
++            deckState["loop_enabled"] = ControlObject::get(ConfigKey(group, "loop_enabled")) > 0;
++            deckState["loop_start_position"] = ControlObject::get(ConfigKey(group, "loop_start_position"));
++            deckState["loop_end_position"] = ControlObject::get(ConfigKey(group, "loop_end_position"));
++            deckState["quantize"] = ControlObject::get(ConfigKey(group, "quantize")) > 0;
++            deckState["slip_enabled"] = ControlObject::get(ConfigKey(group, "slip_enabled")) > 0;
++            deckState["reverse"] = ControlObject::get(ConfigKey(group, "reverse")) > 0;
++            deckState["mute"] = ControlObject::get(ConfigKey(group, "mute")) > 0;
++            deckState["pfl"] = ControlObject::get(ConfigKey(group, "pfl")) > 0;
++
++            // Hotcues 1-4
++            deckState["hotcue_1_enabled"] = ControlObject::get(ConfigKey(group, "hotcue_1_enabled")) > 0;
++            deckState["hotcue_1_position"] = ControlObject::get(ConfigKey(group, "hotcue_1_position"));
++            deckState["hotcue_2_enabled"] = ControlObject::get(ConfigKey(group, "hotcue_2_enabled")) > 0;
++            deckState["hotcue_2_position"] = ControlObject::get(ConfigKey(group, "hotcue_2_position"));
++            deckState["hotcue_3_enabled"] = ControlObject::get(ConfigKey(group, "hotcue_3_enabled")) > 0;
++            deckState["hotcue_3_position"] = ControlObject::get(ConfigKey(group, "hotcue_3_position"));
++            deckState["hotcue_4_enabled"] = ControlObject::get(ConfigKey(group, "hotcue_4_enabled")) > 0;
++            deckState["hotcue_4_position"] = ControlObject::get(ConfigKey(group, "hotcue_4_position"));
++
++            state[deckKey] = deckState;
++        }
++
++        state["crossfader"] = ControlObject::get(ConfigKey("[Master]", "crossfader"));
++        state["master_volume"] = ControlObject::get(ConfigKey("[Master]", "volume"));
++        state["master_vu_left"] = ControlObject::get(ConfigKey("[Master]", "VuMeterL"));
++        state["master_vu_right"] = ControlObject::get(ConfigKey("[Master]", "VuMeterR"));
++        state["master_peak"] = ControlObject::get(ConfigKey("[Master]", "PeakIndicatorL")) > 0
++                             || ControlObject::get(ConfigKey("[Master]", "PeakIndicatorR")) > 0;
++
++        // Effect Unit 1
++        state["fx1_mix"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit1]", "mix"));
++        state["fx1_super"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit1]", "super1"));
++        state["fx1_enabled_deck1"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit1]", "group_[Channel1]_enable")) > 0;
++        state["fx1_enabled_deck2"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit1]", "group_[Channel2]_enable")) > 0;
++
++        // Effect Unit 2
++        state["fx2_mix"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit2]", "mix"));
++        state["fx2_super"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit2]", "super1"));
++        state["fx2_enabled_deck1"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit2]", "group_[Channel1]_enable")) > 0;
++        state["fx2_enabled_deck2"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit2]", "group_[Channel2]_enable")) > 0;
++
++        // Effect Unit 3
++        state["fx3_mix"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit3]", "mix"));
++        state["fx3_super"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit3]", "super1"));
++        state["fx3_enabled_deck1"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit3]", "group_[Channel1]_enable")) > 0;
++        state["fx3_enabled_deck2"] = ControlObject::get(ConfigKey("[EffectRack1_EffectUnit3]", "group_[Channel2]_enable")) > 0;
++
++        // Samplers
++        state["sampler1_playing"] = ControlObject::get(ConfigKey("[Sampler1]", "play")) > 0;
++        state["sampler1_volume"] = ControlObject::get(ConfigKey("[Sampler1]", "volume"));
++        state["sampler2_playing"] = ControlObject::get(ConfigKey("[Sampler2]", "play")) > 0;
++        state["sampler2_volume"] = ControlObject::get(ConfigKey("[Sampler2]", "volume"));
++
++        QJsonDocument doc(state);
++        QFile file(QStringLiteral("/tmp/crowdsync_state.json"));
++        if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
++            file.write(doc.toJson(QJsonDocument::Compact));
++            file.close();
++        }
++    });
++    stateTimer->start(200); // Write state every 200ms
++
+ #ifdef MIXXX_USE_QML
+     initializeQMLSingletons();
+ }
