@@ -217,10 +217,12 @@ class DJMixer:
         buffer_size: int = 512,
         output_device: Optional[int] = None,
         crossfade_type: CrossfadeType = CrossfadeType.EQUAL_POWER,
+        spatial_mode: bool = False,
     ):
         self.sr = sr
         self.buffer_size = buffer_size
         self.crossfade_type = crossfade_type
+        self.spatial_mode = spatial_mode  # True = 8ch stem output for Spat Revolution
 
         self.deck_a = Deck(name="A", sr=sr)
         self.deck_b = Deck(name="B", sr=sr)
@@ -235,6 +237,12 @@ class DJMixer:
         # Phase-based volume management
         self._target_volume: float = 0.85
         self._volume_ramp_rate: float = 0.005  # Per callback (~5 sec ramp at 30Hz)
+
+        # Announcement channel (for TTS voice announcements)
+        self._announcement_audio: Optional[np.ndarray] = None
+        self._announcement_pos: int = 0
+        self._announcement_playing: bool = False
+        self._announcement_volume: float = 0.9
 
         # Loop fallback
         self.loop_fallback = LoopFallback(sr=sr)
@@ -281,17 +289,38 @@ class DJMixer:
     def get_inactive_deck(self) -> Deck:
         return self.deck_b if self.active_deck == "A" else self.deck_a
 
+    @property
+    def announcement_playing(self) -> bool:
+        return self._announcement_playing
+
+    def play_announcement(self, audio: np.ndarray) -> None:
+        """Inject a TTS announcement into the audio output.
+
+        The announcement is mixed on top of the (ducked) music.
+        In spatial mode, it's sent on all channels equally.
+        """
+        self._announcement_audio = audio.astype(np.float32)
+        self._announcement_pos = 0
+        self._announcement_playing = True
+
     def start(self) -> None:
-        """Start audio output stream."""
+        """Start audio output stream.
+
+        In spatial_mode, outputs 8 channels (4 stems × 2 decks) for Spat Revolution.
+        Otherwise outputs 1 channel (mono mix).
+        """
         if self._running:
             return
+
+        channels = 8 if self.spatial_mode else 1
+        callback = self._audio_callback_spatial if self.spatial_mode else self._audio_callback
 
         kwargs = {
             "samplerate": self.sr,
             "blocksize": self.buffer_size,
-            "channels": 1,  # Mono for now, stereo in Phase 2
+            "channels": channels,
             "dtype": "float32",
-            "callback": self._audio_callback,
+            "callback": callback,
         }
         if self._output_device is not None:
             kwargs["device"] = self._output_device
@@ -299,7 +328,7 @@ class DJMixer:
         self._stream = sd.OutputStream(**kwargs)
         self._stream.start()
         self._running = True
-        logger.info("Mixer started")
+        logger.info(f"Mixer started ({'spatial 8ch' if self.spatial_mode else 'mono'})")
 
     def stop(self) -> None:
         """Stop audio output stream."""
@@ -344,6 +373,19 @@ class DJMixer:
         # Master volume
         mixed *= self.master_volume
 
+        # Mix in announcement audio on top of music (for TTS voice)
+        if self._announcement_playing and self._announcement_audio is not None:
+            ann_remaining = len(self._announcement_audio) - self._announcement_pos
+            take = min(num_samples, ann_remaining)
+            if take > 0:
+                mixed[:take] += self._announcement_audio[
+                    self._announcement_pos:self._announcement_pos + take
+                ] * self._announcement_volume
+                self._announcement_pos += take
+            if self._announcement_pos >= len(self._announcement_audio):
+                self._announcement_playing = False
+                self._announcement_pos = 0
+
         # Clip to prevent distortion
         np.clip(mixed, -1.0, 1.0, out=mixed)
 
@@ -374,6 +416,120 @@ class DJMixer:
             gain_b = cf
 
         return gain_a, gain_b
+
+    def _audio_callback_spatial(
+        self,
+        outdata: np.ndarray,
+        frames: int,
+        time_info: dict,
+        status: sd.CallbackFlags,
+    ) -> None:
+        """8-channel audio callback for spatial mode.
+
+        Outputs stems on separate channels so Spat Revolution can position each
+        independently. Channel mapping:
+          Ch 1: Deck A Vocals    Ch 5: Deck B Vocals
+          Ch 2: Deck A Drums     Ch 6: Deck B Drums
+          Ch 3: Deck A Bass      Ch 7: Deck B Bass
+          Ch 4: Deck A Other     Ch 8: Deck B Other
+
+        Volume, gain, and crossfader are applied per-stem. The spatial
+        controller handles 3D positioning via OSC.
+        """
+        if status:
+            logger.warning(f"Audio callback status: {status}")
+
+        n = frames
+        gain_a, gain_b = self._crossfader_gains()
+
+        # Volume ramping (same as mono callback)
+        if abs(self.master_volume - self._target_volume) > 0.001:
+            if self.master_volume < self._target_volume:
+                self.master_volume = min(self._target_volume, self.master_volume + self._volume_ramp_rate)
+            else:
+                self.master_volume = max(self._target_volume, self.master_volume - self._volume_ramp_rate)
+
+        mv = self.master_volume
+
+        # Get stems from each deck — falls back to full audio on all channels
+        # if stems aren't loaded
+        for deck, gain, ch_offset in [
+            (self.deck_a, gain_a, 0),
+            (self.deck_b, gain_b, 4),
+        ]:
+            if deck.state != DeckState.PLAYING or deck.audio is None:
+                outdata[:, ch_offset:ch_offset + 4] = 0.0
+                continue
+
+            end_point = deck.mix_out_samples if deck.mix_out_samples > 0 else len(deck.audio)
+            remaining = end_point - deck.position
+            if remaining <= 0:
+                outdata[:, ch_offset:ch_offset + 4] = 0.0
+                deck.state = DeckState.EMPTY
+                continue
+
+            take = min(n, remaining)
+            pos = deck.position
+
+            # Apply gain normalization
+            norm = db_to_linear(deck.gain_db) if deck.gain_db != 0.0 else 1.0
+            vol = deck.volume * gain * mv * norm
+
+            if deck.has_stems and deck.stem_vocals is not None:
+                # Output each stem to its own channel
+                stems = [
+                    (deck.stem_vocals, deck.stem_vocal_vol),
+                    (deck.stem_drums, deck.stem_drums_vol),
+                    (deck.stem_bass, deck.stem_bass_vol),
+                    (deck.stem_other, deck.stem_other_vol),
+                ]
+                for i, (stem_audio, stem_vol) in enumerate(stems):
+                    ch = ch_offset + i
+                    if stem_audio is not None and stem_vol > 0.01:
+                        chunk = stem_audio[pos:pos + take] * stem_vol * vol
+                        outdata[:take, ch] = chunk
+                        if take < n:
+                            outdata[take:, ch] = 0.0
+                    else:
+                        outdata[:, ch] = 0.0
+            else:
+                # No stems — duplicate full audio to all 4 channels (each at 25%)
+                chunk = deck.audio[pos:pos + take] * vol * 0.25
+                for i in range(4):
+                    outdata[:take, ch_offset + i] = chunk
+                    if take < n:
+                        outdata[take:, ch_offset + i] = 0.0
+
+            deck.position += take
+            if take < n:
+                deck.state = DeckState.EMPTY
+
+        # Announcement: mix into all 8 channels equally
+        if self._announcement_playing and self._announcement_audio is not None:
+            ann_remaining = len(self._announcement_audio) - self._announcement_pos
+            take = min(n, ann_remaining)
+            if take > 0:
+                ann_chunk = self._announcement_audio[
+                    self._announcement_pos:self._announcement_pos + take
+                ] * self._announcement_volume
+                for ch in range(8):
+                    outdata[:take, ch] += ann_chunk
+                self._announcement_pos += take
+            if self._announcement_pos >= len(self._announcement_audio):
+                self._announcement_playing = False
+                self._announcement_pos = 0
+
+        # Clip all channels
+        np.clip(outdata, -1.0, 1.0, out=outdata)
+
+        # Check deck empty
+        active = self.get_active_deck()
+        if active.state == DeckState.EMPTY and self._on_deck_empty:
+            threading.Thread(
+                target=self._on_deck_empty,
+                args=(active.name,),
+                daemon=True,
+            ).start()
 
     def set_on_deck_empty(self, callback: Callable[[str], None]) -> None:
         """Set callback for when the active deck runs out of audio."""
@@ -410,4 +566,6 @@ class DJMixer:
             "active_deck": self.active_deck,
             "master_volume": self.master_volume,
             "is_running": self._running,
+            "spatial_mode": self.spatial_mode,
+            "announcement_playing": self._announcement_playing,
         }

@@ -37,6 +37,8 @@ from engine.transition import TransitionEngine, TransitionConfig
 from perception.fusion import PerceptionFusion
 from perception.gemini_live import GeminiLiveSession, GeminiLiveFallback
 from perception.fastrtc_handler import CrowdPerceptionHandler
+from engine.spatial_osc import SpatOSC
+from engine.spatial_controller import SpatialController
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -59,6 +61,8 @@ class AppState:
     perception: CrowdPerceptionHandler
     fusion: PerceptionFusion
     gemini: GeminiLiveSession | GeminiLiveFallback
+    spatial_osc: Optional[SpatOSC] = None
+    spatial: Optional[SpatialController] = None
     ws_clients: list[WebSocket] = []
 
 
@@ -128,6 +132,15 @@ async def lifespan(app: FastAPI):
         fusion=state.fusion,
     )
 
+    # Initialize spatial audio (graceful — works even without Spat Revolution)
+    state.spatial_osc = SpatOSC(
+        host=os.getenv("SPAT_OSC_HOST", "127.0.0.1"),
+        port=int(os.getenv("SPAT_OSC_PORT", "9000")),
+    )
+    state.spatial = SpatialController(state.spatial_osc)
+    state.spatial.start()
+    logger.info("Spatial audio controller started")
+
     state.ws_clients = []
 
     # Start WebSocket state broadcast loop
@@ -139,6 +152,8 @@ async def lifespan(app: FastAPI):
 
     # Shutdown
     broadcast_task.cancel()
+    if state.spatial:
+        state.spatial.stop()
     state.mixer.stop()
     await state.gemini.stop()
     logger.info("CrowdSync server stopped")
@@ -186,6 +201,8 @@ async def start_event():
     """Start the event timeline from the first phase."""
     phase = state.timeline.start()
     state.mixer.set_phase_volume(phase.volume_db)
+    if state.spatial:
+        state.spatial.set_preset(phase.name)
     return {"status": "started", "phase": phase.name}
 
 
@@ -196,6 +213,8 @@ async def advance_to_phase(name: str):
     if not phase:
         return {"error": f"Phase not found: {name}"}
     state.mixer.set_phase_volume(phase.volume_db)
+    if state.spatial:
+        state.spatial.set_preset(phase.name)
     return {"phase": phase.name, "volume_db": phase.volume_db}
 
 
@@ -206,6 +225,8 @@ async def advance_phase():
     if not phase:
         return {"status": "event_complete"}
     state.mixer.set_phase_volume(phase.volume_db)
+    if state.spatial:
+        state.spatial.set_preset(phase.name)
     return {"phase": phase.name, "volume_db": phase.volume_db}
 
 
@@ -482,6 +503,8 @@ async def _autodj_loop():
                 if new_phase:
                     logger.info(f"Auto-advancing to phase: {new_phase.name}")
                     state.mixer.set_phase_volume(new_phase.volume_db)
+                    if state.spatial:
+                        state.spatial.set_preset(new_phase.name)
 
                     # If music_off phase (toasts), pause playback
                     if new_phase.is_music_off:
@@ -521,10 +544,15 @@ async def _autodj_loop():
 
                 # Update crowd state
                 crowd = state.fusion.get_state()
+                crowd_energy_norm = crowd.energy / 100.0
                 state.energy_manager.update_crowd(
-                    crowd_energy=crowd.energy / 100.0,
+                    crowd_energy=crowd_energy_norm,
                     crowd_mood=crowd.mood,
                 )
+
+                # Feed crowd energy to spatial controller for breathing effects
+                if state.spatial:
+                    state.spatial.update_crowd_energy(crowd_energy_norm)
 
                 # Update era rotation with Gemini age detection
                 if crowd.crowd_age_confidence > 0.3:
@@ -618,7 +646,18 @@ async def _autodj_loop():
                 f"({best.technique}, {best.transition_bars} bars, "
                 f"phase={state.timeline.current_phase.name if state.timeline.current_phase else '?'})"
             )
+
+            # Spatial choreography: animate the transition in 3D space
+            if state.spatial:
+                active = state.mixer.active_deck
+                target = inactive.name
+                state.spatial.crossfade_spatial(active, target, config.duration_sec)
+
             await state.transition_engine.execute(config)
+
+            # Update spatial controller with new active deck
+            if state.spatial:
+                state.spatial.set_active_deck(inactive.name)
 
             # Record play with era tracking
             state.track_selector.record_played(
@@ -727,6 +766,41 @@ def active_deck_to_record(deck):
     )
 
 
+@app.get("/api/spatial/state")
+async def get_spatial_state():
+    """Get current spatial audio state."""
+    if not state.spatial:
+        return {"enabled": False}
+    return {"enabled": True, **state.spatial.get_state()}
+
+
+@app.post("/api/spatial/preset/{name}")
+async def set_spatial_preset(name: str, transition_sec: float = 3.0):
+    """Manually set a spatial preset."""
+    if not state.spatial:
+        return {"error": "Spatial not enabled"}
+    state.spatial.set_preset(name, transition_sec)
+    return {"preset": name, "transition_sec": transition_sec}
+
+
+@app.post("/api/spatial/drop")
+async def trigger_drop_explosion():
+    """Trigger a drop explosion spatial effect."""
+    if not state.spatial:
+        return {"error": "Spatial not enabled"}
+    state.spatial.drop_explosion()
+    return {"status": "drop_explosion_triggered"}
+
+
+@app.post("/api/spatial/breakdown")
+async def trigger_breakdown():
+    """Trigger a breakdown collapse spatial effect."""
+    if not state.spatial:
+        return {"error": "Spatial not enabled"}
+    state.spatial.breakdown_collapse()
+    return {"status": "breakdown_collapse_triggered"}
+
+
 @app.get("/api/audio/devices")
 async def get_audio_devices():
     """List audio devices."""
@@ -775,6 +849,15 @@ async def _handle_ws_message(msg: dict) -> None:
         deck = msg.get("deck", "A")
         vol = float(msg.get("value", 1.0))
         state.mixer.get_deck(deck).volume = vol
+    elif action == "spatial_preset":
+        if state.spatial:
+            state.spatial.set_preset(msg.get("preset", "open_dancing"))
+    elif action == "spatial_drop":
+        if state.spatial:
+            state.spatial.drop_explosion()
+    elif action == "spatial_breakdown":
+        if state.spatial:
+            state.spatial.breakdown_collapse()
 
 
 async def _broadcast_loop():
@@ -789,6 +872,7 @@ async def _broadcast_loop():
                 "energy": state.energy_manager.get_target(constraints),
                 "timeline": state.timeline.get_state(),
                 "is_transitioning": state.transition_engine.is_transitioning,
+                "spatial": state.spatial.get_state() if state.spatial else None,
             })
 
             disconnected = []
